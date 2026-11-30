@@ -1,0 +1,1054 @@
+openapi: 3.1.0
+info:
+  title: RePlast API
+  description: RePlast learning API. In-memory modular monolith with Authentication,
+    Deliveries, Stock & Bales, and Wallet modules. Payouts are simulated.
+  version: 1.1.0
+paths:
+  /api/v1/auth/register:
+    post:
+      tags:
+      - Authentication
+      summary: Register
+      operationId: register_api_v1_auth_register_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegister'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/login:
+    post:
+      tags:
+      - Authentication
+      summary: Login
+      operationId: login_api_v1_auth_login_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/auth/me:
+    get:
+      tags:
+      - Authentication
+      summary: Get Me
+      operationId: get_me_api_v1_auth_me_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserOut'
+      security:
+      - HTTPBearer: []
+  /api/v1/deleveries:
+    get:
+      tags:
+      - Deliveries
+      summary: List Deleveries
+      operationId: list_deleveries_api_v1_deleveries_get
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 10
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryListOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Deliveries
+      summary: Create Delevery
+      operationId: create_delevery_api_v1_deleveries_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/deleveries/{delivery_id}:
+    get:
+      tags:
+      - Deliveries
+      summary: Get Delevery
+      operationId: get_delevery_api_v1_deleveries__delivery_id__get
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+      - Deliveries
+      summary: Replace Delevery
+      operationId: replace_delevery_api_v1_deleveries__delivery_id__put
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeliveryReplace'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - Deliveries
+      summary: Delete Delevery
+      operationId: delete_delevery_api_v1_deleveries__delivery_id__delete
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/deleveries/{delivery_id}/confirm:
+    post:
+      tags:
+      - Deliveries
+      summary: Confirm Delevery
+      operationId: confirm_delevery_api_v1_deleveries__delivery_id__confirm_post
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/deleveries/{delivery_id}/cancel:
+    post:
+      tags:
+      - Deliveries
+      summary: Cancel Delevery
+      operationId: cancel_delevery_api_v1_deleveries__delivery_id__cancel_post
+      parameters:
+      - name: delivery_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Delivery Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeliveryOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/stock:
+    get:
+      tags:
+      - Stock & Bales
+      summary: Get Stock
+      operationId: get_stock_api_v1_stock_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StockListOut'
+  /api/v1/bales:
+    get:
+      tags:
+      - Stock & Bales
+      summary: List Bales
+      operationId: list_bales_api_v1_bales_get
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          maximum: 100
+          minimum: 1
+          default: 10
+          title: Limit
+      - name: offset
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+          title: Offset
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaleListOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    post:
+      tags:
+      - Stock & Bales
+      summary: Add Bale
+      operationId: add_bale_api_v1_bales_post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BaleCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaleOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/bales/{bale_id}:
+    get:
+      tags:
+      - Stock & Bales
+      summary: Get Bale
+      operationId: get_bale_api_v1_bales__bale_id__get
+      parameters:
+      - name: bale_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Bale Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaleOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    put:
+      tags:
+      - Stock & Bales
+      summary: Replace Bale
+      operationId: replace_bale_api_v1_bales__bale_id__put
+      parameters:
+      - name: bale_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Bale Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BaleReplace'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaleOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+    delete:
+      tags:
+      - Stock & Bales
+      summary: Delete Bale
+      operationId: delete_bale_api_v1_bales__bale_id__delete
+      parameters:
+      - name: bale_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Bale Id
+      responses:
+        '204':
+          description: Successful Response
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/bales/{bale_id}/reserve:
+    post:
+      tags:
+      - Stock & Bales
+      summary: Reserve Bale
+      operationId: reserve_bale_api_v1_bales__bale_id__reserve_post
+      parameters:
+      - name: bale_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Bale Id
+      - name: recycler_id
+        in: query
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Recycler Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BaleOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/wallets/{collector_id}:
+    get:
+      tags:
+      - Wallet
+      summary: Get Wallet
+      operationId: get_wallet_api_v1_wallets__collector_id__get
+      parameters:
+      - name: collector_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Collector Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WalletOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/wallets/{collector_id}/payouts:
+    post:
+      tags:
+      - Wallet
+      summary: Request Payout
+      operationId: request_payout_api_v1_wallets__collector_id__payouts_post
+      parameters:
+      - name: collector_id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+          title: Collector Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PayoutCreate'
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PayoutOut'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    BaleCreate:
+      properties:
+        buy_back_point_id:
+          type: string
+          format: uuid
+          title: Buy Back Point Id
+        material_type:
+          $ref: '#/components/schemas/MaterialType'
+        weight_kg:
+          type: number
+          maximum: 10000.0
+          exclusiveMinimum: 0.0
+          title: Weight Kg
+        asking_price_xaf:
+          type: integer
+          maximum: 100000000.0
+          exclusiveMinimum: 0.0
+          title: Asking Price Xaf
+      additionalProperties: false
+      type: object
+      required:
+      - buy_back_point_id
+      - material_type
+      - weight_kg
+      - asking_price_xaf
+      title: BaleCreate
+    BaleListOut:
+      properties:
+        bales:
+          items:
+            $ref: '#/components/schemas/BaleOut'
+          type: array
+          title: Bales
+        total:
+          type: integer
+          title: Total
+        limit:
+          type: integer
+          title: Limit
+        offset:
+          type: integer
+          title: Offset
+      type: object
+      required:
+      - bales
+      - total
+      - limit
+      - offset
+      title: BaleListOut
+    BaleOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        buy_back_point_id:
+          type: string
+          format: uuid
+          title: Buy Back Point Id
+        material_type:
+          $ref: '#/components/schemas/MaterialType'
+        weight_kg:
+          type: number
+          title: Weight Kg
+        asking_price_xaf:
+          type: integer
+          title: Asking Price Xaf
+        status:
+          $ref: '#/components/schemas/BaleStatus'
+        reserved_by_recycler_id:
+          anyOf:
+          - type: string
+            format: uuid
+          - type: 'null'
+          title: Reserved By Recycler Id
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - buy_back_point_id
+      - material_type
+      - weight_kg
+      - asking_price_xaf
+      - status
+      - created_at
+      title: BaleOut
+    BaleReplace:
+      properties:
+        buy_back_point_id:
+          type: string
+          format: uuid
+          title: Buy Back Point Id
+        material_type:
+          $ref: '#/components/schemas/MaterialType'
+        weight_kg:
+          type: number
+          maximum: 10000.0
+          exclusiveMinimum: 0.0
+          title: Weight Kg
+        asking_price_xaf:
+          type: integer
+          maximum: 100000000.0
+          exclusiveMinimum: 0.0
+          title: Asking Price Xaf
+      additionalProperties: false
+      type: object
+      required:
+      - buy_back_point_id
+      - material_type
+      - weight_kg
+      - asking_price_xaf
+      title: BaleReplace
+    BaleStatus:
+      type: string
+      enum:
+      - AVAILABLE
+      - RESERVED
+      - SOLD
+      title: BaleStatus
+    DeliveryCreate:
+      properties:
+        collector_id:
+          type: string
+          format: uuid
+          title: Collector Id
+        buy_back_point_id:
+          type: string
+          format: uuid
+          title: Buy Back Point Id
+        items:
+          items:
+            $ref: '#/components/schemas/DeliveryLineIn'
+          type: array
+          maxItems: 20
+          minItems: 1
+          title: Items
+        notes:
+          anyOf:
+          - type: string
+            maxLength: 300
+          - type: 'null'
+          title: Notes
+      additionalProperties: false
+      type: object
+      required:
+      - collector_id
+      - buy_back_point_id
+      - items
+      title: DeliveryCreate
+    DeliveryLineIn:
+      properties:
+        material_type:
+          $ref: '#/components/schemas/MaterialType'
+        weight_kg:
+          type: number
+          maximum: 10000.0
+          exclusiveMinimum: 0.0
+          title: Weight Kg
+      additionalProperties: false
+      type: object
+      required:
+      - material_type
+      - weight_kg
+      title: DeliveryLineIn
+    DeliveryListOut:
+      properties:
+        deliveries:
+          items:
+            $ref: '#/components/schemas/DeliveryOut'
+          type: array
+          title: Deliveries
+        total:
+          type: integer
+          title: Total
+        limit:
+          type: integer
+          title: Limit
+        offset:
+          type: integer
+          title: Offset
+      type: object
+      required:
+      - deliveries
+      - total
+      - limit
+      - offset
+      title: DeliveryListOut
+    DeliveryOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        collector_id:
+          type: string
+          format: uuid
+          title: Collector Id
+        buy_back_point_id:
+          type: string
+          format: uuid
+          title: Buy Back Point Id
+        items:
+          items:
+            $ref: '#/components/schemas/DeliveryLineIn'
+          type: array
+          title: Items
+        total_weight_kg:
+          type: number
+          title: Total Weight Kg
+        total_amount_xaf:
+          type: integer
+          title: Total Amount Xaf
+        status:
+          $ref: '#/components/schemas/DeliveryStatus'
+        notes:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Notes
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+        confirmed_at:
+          anyOf:
+          - type: string
+            format: date-time
+          - type: 'null'
+          title: Confirmed At
+      type: object
+      required:
+      - id
+      - collector_id
+      - buy_back_point_id
+      - items
+      - total_weight_kg
+      - total_amount_xaf
+      - status
+      - created_at
+      title: DeliveryOut
+    DeliveryReplace:
+      properties:
+        collector_id:
+          type: string
+          format: uuid
+          title: Collector Id
+        buy_back_point_id:
+          type: string
+          format: uuid
+          title: Buy Back Point Id
+        items:
+          items:
+            $ref: '#/components/schemas/DeliveryLineIn'
+          type: array
+          maxItems: 20
+          minItems: 1
+          title: Items
+        notes:
+          anyOf:
+          - type: string
+            maxLength: 300
+          - type: 'null'
+          title: Notes
+      additionalProperties: false
+      type: object
+      required:
+      - collector_id
+      - buy_back_point_id
+      - items
+      title: DeliveryReplace
+    DeliveryStatus:
+      type: string
+      enum:
+      - PENDING
+      - CONFIRMED
+      - CANCELLED
+      title: DeliveryStatus
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    LoginRequest:
+      properties:
+        email:
+          type: string
+          maxLength: 120
+          minLength: 6
+          title: Email
+        password:
+          type: string
+          maxLength: 128
+          minLength: 8
+          title: Password
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - password
+      title: LoginRequest
+    MaterialType:
+      type: string
+      enum:
+      - PET
+      - HDPE
+      - LDPE
+      - PP
+      - MIXED
+      title: MaterialType
+    PayoutCreate:
+      properties:
+        amount_xaf:
+          type: integer
+          maximum: 100000000.0
+          exclusiveMinimum: 0.0
+          title: Amount Xaf
+        method:
+          type: string
+          maxLength: 30
+          minLength: 3
+          title: Method
+        account_reference:
+          type: string
+          maxLength: 80
+          minLength: 5
+          title: Account Reference
+      type: object
+      required:
+      - amount_xaf
+      - method
+      - account_reference
+      title: PayoutCreate
+    PayoutOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        collector_id:
+          type: string
+          format: uuid
+          title: Collector Id
+        amount_xaf:
+          type: integer
+          title: Amount Xaf
+        method:
+          type: string
+          title: Method
+        status:
+          $ref: '#/components/schemas/PayoutStatus'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - collector_id
+      - amount_xaf
+      - method
+      - status
+      - created_at
+      title: PayoutOut
+    PayoutStatus:
+      type: string
+      enum:
+      - REQUESTED
+      - APPROVED
+      - REJECTED
+      - PAID
+      title: PayoutStatus
+    StockListOut:
+      properties:
+        stock:
+          items:
+            $ref: '#/components/schemas/StockOut'
+          type: array
+          title: Stock
+      type: object
+      required:
+      - stock
+      title: StockListOut
+    StockOut:
+      properties:
+        buy_back_point_id:
+          type: string
+          format: uuid
+          title: Buy Back Point Id
+        material_type:
+          $ref: '#/components/schemas/MaterialType'
+        weight_kg:
+          type: number
+          title: Weight Kg
+      type: object
+      required:
+      - buy_back_point_id
+      - material_type
+      - weight_kg
+      title: StockOut
+    TokenOut:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+        user:
+          $ref: '#/components/schemas/UserOut'
+      type: object
+      required:
+      - access_token
+      - user
+      title: TokenOut
+    UserOut:
+      properties:
+        id:
+          type: string
+          format: uuid
+          title: Id
+        email:
+          type: string
+          title: Email
+        full_name:
+          type: string
+          title: Full Name
+        role:
+          $ref: '#/components/schemas/UserRole'
+        created_at:
+          type: string
+          format: date-time
+          title: Created At
+      type: object
+      required:
+      - id
+      - email
+      - full_name
+      - role
+      - created_at
+      title: UserOut
+    UserRegister:
+      properties:
+        email:
+          type: string
+          maxLength: 120
+          minLength: 6
+          title: Email
+        password:
+          type: string
+          maxLength: 128
+          minLength: 8
+          title: Password
+        full_name:
+          type: string
+          maxLength: 100
+          minLength: 2
+          title: Full Name
+        role:
+          $ref: '#/components/schemas/UserRole'
+      additionalProperties: false
+      type: object
+      required:
+      - email
+      - password
+      - full_name
+      - role
+      title: UserRegister
+    UserRole:
+      type: string
+      enum:
+      - COLLECTOR
+      - OPERATOR
+      - RECYCLER
+      - ADMIN
+      title: UserRole
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    WalletOut:
+      properties:
+        collector_id:
+          type: string
+          format: uuid
+          title: Collector Id
+        balance_xaf:
+          type: integer
+          title: Balance Xaf
+        payouts:
+          items:
+            $ref: '#/components/schemas/PayoutOut'
+          type: array
+          title: Payouts
+      type: object
+      required:
+      - collector_id
+      - balance_xaf
+      - payouts
+      title: WalletOut
+  securitySchemes:
+    HTTPBearer:
+      type: http
+      scheme: bearer
+servers:
+- url: http://127.0.0.1:8000
